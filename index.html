@@ -1,0 +1,296 @@
+<!doctype html>
+
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PsychoSatisfaction</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#98a0b3;--accent:#6ee7b7;--glass:rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{font-family:Inter, Roboto, 'Noto Sans Bengali', sans-serif;background:linear-gradient(180deg,#071026 0%, #071832 100%);color:#e6eef8;margin:0;padding:24px}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    header h1{font-size:20px;margin:0;color:var(--accent)}
+    header p{margin:0;color:var(--muted);font-size:13px}
+    .layout{display:grid;grid-template-columns:360px 1fr;gap:18px}
+    .sidebar{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6);height:calc(100vh - 120px);overflow:auto}
+    .search{display:flex;gap:8px;margin-bottom:12px}
+    .search input{flex:1;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .pill{display:inline-block;background:var(--glass);padding:6px 10px;border-radius:999px;font-size:13px;margin:4px;color:var(--muted)}
+    .list{margin-top:8px}
+    .item{padding:10px;border-radius:10px;margin-bottom:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));cursor:pointer;border:1px solid rgba(255,255,255,0.02)}
+    .item h3{margin:0;font-size:15px;color:#fff}
+    .item p{margin:4px 0 0;font-size:12px;color:var(--muted)}.main{padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));box-shadow:0 6px 18px rgba(2,6,23,0.6);min-height:70vh;overflow:auto}
+.controls{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer}
+.card{background:var(--card);padding:14px;border-radius:12px;margin-bottom:12px;border:1px solid rgba(255,255,255,0.02)}
+h2{margin:0 0 8px;color:var(--accent)}
+h3{margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left}
+th{color:var(--muted);font-weight:600}
+.details{display:grid;grid-template-columns:1fr 320px;gap:12px}
+.visual{padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));min-height:160px}
+.note{font-size:13px;color:#ffddcc;background:rgba(255,120,90,0.06);padding:10px;border-radius:8px}
+.tag{display:inline-block;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,0.02);color:var(--muted);font-size:13px;margin-right:6px}
+.collapsible{background:transparent;border:0;color:var(--accent);cursor:pointer;padding:0}
+pre{white-space:pre-wrap;background:rgba(255,255,255,0.01);padding:10px;border-radius:8px;color:var(--muted);overflow:auto}
+footer{margin-top:12px;color:var(--muted);font-size:13px}
+@media(max-width:880px){.layout{grid-template-columns:1fr;}.details{grid-template-columns:1fr}}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+    	<center>
+      <h1>PsychoSatisfaction</h1>
+      <p>সাইকোলজিক্যাল রিসার্চের জন্য শিক্ষা ও তথ্যগত প্রজেক্ট</p>
+      </center>
+    </div>
+  </header>  <div class="layout">
+    <aside class="sidebar">
+      <div class="search">
+        <input id="search" placeholder="সার্চ: নাম, ক্যাটাগরি, এফেক্ট..." />
+        <button class="btn" id="reset">রিসেট</button>
+      </div><div class="card">
+    <strong>ফিল্টার</strong>
+    <div style="margin-top:8px">
+      <span class="pill">Artistic</span>
+      <span class="pill">Social</span>
+      <span class="pill">Analytical</span>
+      <span class="pill">Therapeutic</span>
+      <span class="pill">Relaxation</span>
+    </div>
+  </div>
+
+  <div class="list" id="substanceList"></div>
+
+  <div style="margin-top:12px;font-size:13px;color:var(--muted)">
+    <p><strong>নোট:</strong> তথ্য শিক্ষামূলক। কোনো ব্যবহার প্ররোচিত করা হচ্ছে না। প্রয়োজনে চিকিৎসা বা মানসিক স্বাস্থ্যের পেশাদারের সঙ্গে কথা বলার পরামর্শ আছে।</p>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="controls">
+    <button class="btn" id="showAll">সকল দেখাও</button>
+    <button class="btn" id="downloadBtn">Download (HTML)</button>
+    <div style="flex:1"></div>
+    <div style="font-size:13px;color:var(--muted)">তথ্য সর্বশেষ: কনসেপ্ট-বেসড (ডোজ, সেটিং, ব্যক্তি অনুসারে পরিবর্তিত)</div>
+  </div>
+
+  <section class="card" id="overview">
+    <h2>সংক্ষিপ্ত সারসংক্ষেপ</h2>
+    <p>এই অ্যাপে সর্বমোট ১২ ধরনের সাইকোঅ্যাকটিভ/সাইকেডেলিক পদার্থের তথ্য আছে — প্রতিটির ক্যাটাগরি, সাধারণ মেন্টাল স্টেট, সম্ভাব্য efficiency ও creativity gains এবং সীমাবদ্ধতা। সব বিবরণ বাংলা ভাষায় এবং শিক্ষামূলক উদ্দেশ্যে দেওয়া হয়েছে।</p>
+  </section>
+
+  <section class="card details" id="detailPanel">
+    <div>
+      <h2 id="title">পদার্থ নির্বাচন করুন</h2>
+      <p id="subtitle" style="color:var(--muted)">একটি তালিকার আইটেমে ক্লিক করলে বিস্তারিত দেখা যাবে।</p>
+
+      <div id="contentArea"></div>
+    </div>
+    <aside>
+      <div class="visual" id="visualArea">
+        <h3 style="margin-top:0">Mind Map (সংক্ষেপ)</h3>
+        <svg width="100%" height="220" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset="1" stop-color="#6ee7b7"/></linearGradient>
+          </defs>
+          <g transform="translate(200,110)">
+            <circle r="40" fill="url(#g1)" opacity="0.14"></circle>
+            <text x="-30" y="4" fill="#e6eef8" font-size="12">Creativity</text>
+            <g>
+              <line x1="-90" y1="-70" x2="-40" y2="-20" stroke="rgba(255,255,255,0.06)"/>
+              <text x="-130" y="-90" fill="#98a0b3" font-size="11">Artistic: (LSD, Psilocybin, Cannabis, DMT)</text>
+            </g>
+            <g>
+              <line x1="90" y1="-70" x2="40" y2="-20" stroke="rgba(255,255,255,0.06)"/>
+              <text x="40" y="-90" fill="#98a0b3" font-size="11">Social: (MDMA, Alcohol, Cocaine)</text>
+            </g>
+            <g>
+              <line x1="-120" y1="60" x2="-40" y2="20" stroke="rgba(255,255,255,0.06)"/>
+              <text x="-220" y="95" fill="#98a0b3" font-size="11">Analytical: (Amphetamines)</text>
+            </g>
+            <g>
+              <line x1="120" y1="60" x2="40" y2="20" stroke="rgba(255,255,255,0.06)"/>
+              <text x="60" y="95" fill="#98a0b3" font-size="11">Therapeutic: (Ketamine, Psilocybin, Ayahuasca)</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div style="margin-top:12px" class="card">
+        <strong>Quick Legend</strong>
+        <div style="margin-top:8px">
+          <div><span class="tag">Artistic</span> ছবি, গান, কবিতা, ডিজাইন</div>
+          <div><span class="tag">Social</span> সম্পর্ক, নাচ, দলগত সৃজনশীলতা</div>
+          <div><span class="tag">Analytical</span> পড়াশোনা, কোডিং, বিশ্লেষণ</div>
+          <div><span class="tag">Therapeutic</span> থেরাপি, introspection</div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="card" id="comparison">
+    <h2>তালিকা আর তুলনামূলক টেবিল</h2>
+    <table>
+      <thead>
+        <tr><th>Substance (বাংলা)</th><th>ক্যাটাগরি</th><th>সাইকোলজিক্যাল স্টেট</th><th>সম্ভাব্য Efficiency / Creativity</th><th>সীমাবদ্ধতা</th></tr>
+      </thead>
+      <tbody id="comparisonBody"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>সম্পূর্ণ ডিটেইলস (বাংলা)</h2>
+    <div id="fullDetails"></div>
+  </section>
+
+  <footer>
+   <center>Humayun Shariar Himu</center>
+  </footer>
+</main>
+
+  </div>  <script>
+    // Data (বাংলায়) — Comprehensive
+    const data = [
+      {
+        id: 'alcohol', name: 'Alcohol (মদ)', category: 'Depressant', mental: 'Inhibition কমে যায়; আবেগপ্রবণতা বাড়ে; relaxed cognition',
+        gains: 'Social interaction সহজ হয়; public speaking-এ ভয় কমে; কিছু মানুষের spontaneous creative writing বা সঙ্গীত হতে পারে',
+        limits: 'Judgment দুর্বল; focus নষ্ট; motor skills কমে; high dose-এ blackout',
+      },
+      { id: 'cannabis', name: 'Cannabis (গাঁজা)', category: 'Cannabinoid', mental: 'শিথিলতা; সময় বিকৃতি; associative চিন্তা',
+        gains: 'সংগীত, চিত্রকলা, কবিতা, স্টোরিটেলিং-এ creative flow; introspection বাড়ে',
+        limits: 'Working memory দুর্বল; analytical tasks খারাপ; high dose-এ paranoia',
+      },
+      { id: 'mdma', name: 'MDMA (Ecstasy, Molly)', category: 'Empathogen / Stimulant', mental: 'তীব্র সহানুভূতি; sensory enhancement',
+        gains: 'Team bonding; সম্পর্কগত থেরাপি; নাচ/সংগীত-এ social creativity',
+        limits: 'Logical problem-solving দুর্বল; overheating ও dehydration risk',
+      },
+      { id: 'lsd', name: 'LSD (Acid)', category: 'Classic Psychedelic', mental: 'Visual distortions; time perception change; ego dissolution',
+        gains: 'Abstract art, design, philosophy, spirituality; outside-the-box ideas',
+        limits: 'Practical execution কঠিন; overthinking বা anxiety',
+      },
+      { id: 'psilocybin', name: 'Psilocybin (Magic Mushrooms)', category: 'Classic Psychedelic', mental: 'Mystical feelings; sensory alteration; deep introspection',
+        gains: 'Imaginative writing, music improvisation, emotional insight; trauma healing',
+        limits: 'Fear, emotional overwhelm; focus রাখা কঠিন',
+      },
+      { id: 'ketamine', name: 'Ketamine', category: 'Dissociative', mental: 'Dissociation; dream-like; possible K-hole',
+        gains: 'Alternative perspective; abstract problem-solving; therapeutic use for depression',
+        limits: 'Coordination & communication দুর্বল; detached feeling',
+      },
+      { id: 'dmt', name: 'DMT (Dimethyltryptamine)', category: 'Powerful Psychedelic', mental: 'Intense short hyper-visual experiences; entity encounters reported',
+        gains: 'Visionary art inspiration; spiritual/philosophical ideas',
+        limits: 'Very short; real-world tasks অসম্ভব during trip; extremely intense',
+      },
+      { id: 'ayahuasca', name: 'Ayahuasca', category: 'Psychedelic Brew', mental: 'Visionary journeys; emotional catharsis; purging',
+        gains: 'Deep therapeutic insights; trauma processing; spiritual meaning',
+        limits: 'Physical discomfort; not suitable for daily efficiency',
+      },
+      { id: 'cocaine', name: 'Cocaine', category: 'Stimulant', mental: 'High energy; extreme confidence; talkative',
+        gains: 'Networking; fast communication; short-burst productivity',
+        limits: 'Impulsivity; crash afterwards; long-term focus problems',
+      },
+      { id: 'heroin', name: 'Heroin (Opioid)', category: 'Opioid', mental: 'Blissful euphoria; deep relaxation',
+        gains: 'No real productive efficiency; primarily escape/relaxation',
+        limits: 'High addiction & overdose risk; efficiency low',
+      },
+      { id: 'amphetamines', name: 'Amphetamines (Speed, Adderall)', category: 'Stimulant', mental: 'Heightened focus; alertness; energy',
+        gains: 'Studying; coding; repetitive tasks; short-term complex analysis',
+        limits: 'Creativity becomes rigid; insomnia; paranoia',
+      },
+      { id: 'nitrous', name: 'Nitrous Oxide (Laughing Gas)', category: 'Dissociative inhalant', mental: 'Short euphoria; altered sound perception; giggles',
+        gains: 'Music appreciation; playful brainstorming; short creative bursts',
+        limits: 'Very short-lived; no sustained efficiency',
+      },
+    ];
+
+    // Populate sidebar and comparison table
+    const list = document.getElementById('substanceList');
+    const compBody = document.getElementById('comparisonBody');
+    const fullDetails = document.getElementById('fullDetails');
+
+    function makeItem(s){
+      const div = document.createElement('div');
+      div.className='item';
+      div.dataset.id = s.id;
+      div.innerHTML = `<h3>${s.name}</h3><p class='muted'>${s.category} — ${s.mental}</p>`;
+      div.addEventListener('click', ()=> showDetail(s.id));
+      return div;
+    }
+
+    function showDetail(id){
+      const s = data.find(x=>x.id===id);
+      document.getElementById('title').innerText = s.name;
+      document.getElementById('subtitle').innerText = `${s.category} — ${s.mental}`;
+      document.getElementById('contentArea').innerHTML = `
+        <div class='card'>
+          <h3>মানসিক অবস্থা (Psychological state)</h3>
+          <p>${s.mental}</p>
+        </div>
+        <div class='card'>
+          <h3>সম্ভাব্য Efficiency / Creativity gains</h3>
+          <p>${s.gains}</p>
+        </div>
+        <div class='card'>
+          <h3>সীমাবদ্ধতা (Limitations & Risks)</h3>
+          <p>${s.limits}</p>
+        </div>
+      `;
+      // scroll to top of detail panel
+      document.querySelector('.main').scrollTop = 0;
+    }
+
+    function populate(){
+      list.innerHTML=''; compBody.innerHTML=''; fullDetails.innerHTML='';
+      data.forEach(s=>{
+        list.appendChild(makeItem(s));
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${s.name}</td><td>${s.category}</td><td>${s.mental}</td><td>${s.gains}</td><td>${s.limits}</td>`;
+        compBody.appendChild(tr);
+
+        // Full details expandable
+        const block = document.createElement('div'); block.className='card';
+        block.innerHTML = `<h3>${s.name} — ${s.category}</h3>
+          <p><strong>মানসিক অবস্থা:</strong> ${s.mental}</p>
+          <p><strong>সম্ভাব্য Efficiency / Creativity:</strong> ${s.gains}</p>
+          <p><strong>সীমাবদ্ধতা:</strong> ${s.limits}</p>`;
+        fullDetails.appendChild(block);
+      });
+    }
+
+    populate();
+
+    // Search
+    document.getElementById('search').addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase().trim();
+      if(!q){ populate(); return; }
+      const filtered = data.filter(s=> (s.name+ ' ' + s.category + ' ' + s.mental + ' ' + s.gains + ' ' + s.limits).toLowerCase().includes(q));
+      list.innerHTML=''; compBody.innerHTML=''; fullDetails.innerHTML='';
+      filtered.forEach(s=>{ list.appendChild(makeItem(s)); const tr=document.createElement('tr'); tr.innerHTML=`<td>${s.name}</td><td>${s.category}</td><td>${s.mental}</td><td>${s.gains}</td><td>${s.limits}</td>`; compBody.appendChild(tr);
+        const block = document.createElement('div'); block.className='card';
+        block.innerHTML = `<h3>${s.name} — ${s.category}</h3>
+          <p><strong>মানসিক অবস্থা:</strong> ${s.mental}</p>
+          <p><strong>সম্ভাব্য Efficiency / Creativity:</strong> ${s.gains}</p>
+          <p><strong>সীমাবদ্ধতা:</strong> ${s.limits}</p>`;
+        fullDetails.appendChild(block);
+      });
+    });
+
+    document.getElementById('reset').addEventListener('click', ()=>{ document.getElementById('search').value=''; populate(); });
+    document.getElementById('showAll').addEventListener('click', ()=>{ document.getElementById('search').value=''; populate(); document.getElementById('title').innerText='সকল পদার্থের তালিকা'; document.getElementById('subtitle').innerText='নীচের টেবিলে সব পদার্থের তুলনা ও বিস্তারিত আছে।'; window.scrollTo({top:0,behavior:'smooth'});
+    });
+
+    // Download HTML (simple)
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{
+      const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='psychoactive-info-bn.html'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // Auto-select first item
+    showDetail(data[0].id);
+  </script></body>
+</html>
